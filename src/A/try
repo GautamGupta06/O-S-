@@ -1,0 +1,75 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+import img1 from "../assets/img1.png";
+import img2 from "../assets/img2.webp";
+import img3 from "../assets/img3.webp";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const images = [img1, img2, img3];
+
+export default function Section2() {
+  const containerRef = useRef();
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+
+      const sections = gsap.utils.toArray(".panel");
+
+      sections.forEach((section) => {
+        const slices = section.querySelectorAll(".slice");
+
+        gsap.to(slices, {
+          x: (i) => (i % 2 === 0 ? -150 : 150), // alternate direction
+          ease: "none",
+          stagger: 0.05,
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          }
+        });
+
+      });
+
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div ref={containerRef}>
+
+      {images.map((img, i) => (
+        <div
+          key={i}
+          className="panel h-screen sticky top-0 overflow-hidden flex"
+          style={{ zIndex: i }}
+        >
+
+          {/* REAL vertical slices */}
+          {[0, 1, 2, 3].map((slice) => (
+            <div
+              key={slice}
+              className="slice flex-1 overflow-hidden relative"
+            >
+              <div
+                className="absolute inset-0 bg-cover"
+                style={{
+                  backgroundImage: `url(${img})`,
+                  width: "400%",
+                  left: `${-slice * 100}%`
+                }}
+              />
+            </div>
+          ))}
+
+        </div>
+      ))}
+
+    </div>
+  );
+}
